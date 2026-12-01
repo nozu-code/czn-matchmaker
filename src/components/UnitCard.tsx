@@ -111,7 +111,7 @@ export function UnitCard({
         />
 
         {/* blend the art into the footer */}
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17181c]/80 via-[#17181c]/25 to-transparent" />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17181c]/80 via-[#17181c]/80 to-transparent" />
 
         <span className="pointer-events-none absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
           {classIconUrl ? (
@@ -119,12 +119,12 @@ export function UnitCard({
               src={classIconUrl}
               alt=""
               draggable={false}
-              className="size-[20px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]"
+              className="size-[28px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]"
             />
           ) : null}
           <span
             className={cx(
-              "grid size-[24px] place-items-center rounded-[4px] shadow-[0_1px_4px_rgba(0,0,0,.6)]",
+              "grid size-[28px] place-items-center rounded-[4px] shadow-[0_1px_4px_rgba(0,0,0,.6)]",
               attribute?.bg ?? "bg-white/20",
             )}
           >
@@ -133,7 +133,7 @@ export function UnitCard({
                 src={attribute.url}
                 alt=""
                 draggable={false}
-                className="size-[18px] object-contain"
+                className="size-[24px] object-contain"
               />
             ) : null}
           </span>
@@ -176,8 +176,8 @@ export function UnitCard({
         ) : null}
       </div>
 
-      <div className="px-2.5 pb-2 pt-1.5">
-        <div className="truncate text-[16px] font-semibold leading-tight text-[#f4f4f5]">
+      <div className="px-2 pb-1 pt-1">
+        <div className="truncate text-center text-[13px] font-semibold leading-tight text-[#f4f4f5]">
           {unit.name}
         </div>
       </div>
