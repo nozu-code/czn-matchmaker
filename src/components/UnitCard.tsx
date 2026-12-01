@@ -1,4 +1,4 @@
-import { Ban, Flame, Leaf, Moon, Scale, Sun } from "lucide-react";
+import { Ban } from "lucide-react";
 import type { Slot, Unit } from "@/lib/types";
 import { cx } from "./ui";
 
@@ -11,18 +11,27 @@ const CLASS_ICON_URL: Record<string, string> = {
   Psionic: "https://cdn.prydwen.gg/images/chaos/icons/class_psionic.webp",
 };
 
-const ATTRIBUTE_STYLE: Record<
-  string,
-  {
-    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-    bg: string;
-  }
-> = {
-  Order: { icon: Sun, bg: "bg-[#4f9e63]" },
-  Instinct: { icon: Leaf, bg: "bg-[#d98a3c]" },
-  Justice: { icon: Scale, bg: "bg-[#3f7fd0]" },
-  Passion: { icon: Flame, bg: "bg-[#cf4358]" },
-  Void: { icon: Moon, bg: "bg-[#8a63d2]" },
+const ATTRIBUTE_STYLE: Record<string, { url: string; bg: string }> = {
+  Order: {
+    url: "https://cdn.prydwen.gg/images/chaos/icons/element_order.webp",
+    bg: "bg-[#4f9e63]",
+  },
+  Instinct: {
+    url: "https://cdn.prydwen.gg/images/chaos/icons/element_instinct.webp",
+    bg: "bg-[#d98a3c]",
+  },
+  Justice: {
+    url: "https://cdn.prydwen.gg/images/chaos/icons/element_justice.webp",
+    bg: "bg-[#3f7fd0]",
+  },
+  Passion: {
+    url: "https://cdn.prydwen.gg/images/chaos/icons/element_passion.webp",
+    bg: "bg-[#cf4358]",
+  },
+  Void: {
+    url: "https://cdn.prydwen.gg/images/chaos/icons/element_void.webp",
+    bg: "bg-[#8a63d2]",
+  },
 };
 
 export const CLASS_COLOR: Record<string, string> = {
@@ -56,7 +65,6 @@ export function UnitCard({
 }) {
   const classIconUrl = CLASS_ICON_URL[unit.class];
   const attribute = ATTRIBUTE_STYLE[unit.attribute];
-  const AttributeIcon = attribute?.icon ?? Sun;
   const clickable = Boolean(onClick) && !disabled;
 
   return (
@@ -103,7 +111,7 @@ export function UnitCard({
         />
 
         {/* blend the art into the footer */}
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17181c] via-[#17181c]/35 to-transparent" />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17181c]/80 via-[#17181c]/25 to-transparent" />
 
         <span className="pointer-events-none absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
           {classIconUrl ? (
@@ -111,16 +119,23 @@ export function UnitCard({
               src={classIconUrl}
               alt=""
               draggable={false}
-              className="size-[15px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]"
+              className="size-[20px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]"
             />
           ) : null}
           <span
             className={cx(
-              "grid size-[18px] place-items-center rounded-[4px] shadow-[0_1px_4px_rgba(0,0,0,.6)]",
+              "grid size-[24px] place-items-center rounded-[4px] shadow-[0_1px_4px_rgba(0,0,0,.6)]",
               attribute?.bg ?? "bg-white/20",
             )}
           >
-            <AttributeIcon className="size-3 text-white" strokeWidth={2.2} />
+            {attribute?.url ? (
+              <img
+                src={attribute.url}
+                alt=""
+                draggable={false}
+                className="size-[18px] object-contain"
+              />
+            ) : null}
           </span>
         </span>
 
@@ -162,12 +177,8 @@ export function UnitCard({
       </div>
 
       <div className="px-2.5 pb-2 pt-1.5">
-        <div className="truncate text-[13px] font-semibold leading-tight text-[#f4f4f5]">
+        <div className="truncate text-[16px] font-semibold leading-tight text-[#f4f4f5]">
           {unit.name}
-        </div>
-        <div className="truncate text-[11px] leading-snug text-[#8d8f98]">
-          {unit.class}
-          {unit.faction ? ` · ${unit.faction}` : ""}
         </div>
       </div>
 
