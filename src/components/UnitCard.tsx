@@ -85,7 +85,7 @@ export function UnitCard({
       } · ${unit.attribute}`}
       className={cx(
         "group relative w-full overflow-hidden rounded-lg border text-left transition-all duration-200",
-        unit.rarity === 4 ? "bg-[#bcd6f7]" : "bg-[#17181c]",
+        unit.rarity === 4 ? "bg-[#5b8fd6]" : "bg-[#17181c]",
         banned && "border-ban/50",
         pick &&
           (pick.both
@@ -113,14 +113,7 @@ export function UnitCard({
         />
 
         {/* blend the art into the footer */}
-        <span
-          className={cx(
-            "pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t to-transparent",
-            unit.rarity === 4
-              ? "from-[#bcd6f7] via-[#bcd6f7]/35"
-              : "from-[#17181c] via-[#17181c]/35",
-          )}
-        />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17181c] via-[#17181c]/35 to-transparent" />
 
         <span className="pointer-events-none absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
           {ClassIcon ? (
@@ -177,20 +170,10 @@ export function UnitCard({
       </div>
 
       <div className="px-2.5 pb-2 pt-1.5">
-        <div
-          className={cx(
-            "truncate text-[13px] font-semibold leading-tight",
-            unit.rarity === 4 ? "text-[#1a2a44]" : "text-[#f4f4f5]",
-          )}
-        >
+        <div className="truncate text-[13px] font-semibold leading-tight text-[#f4f4f5]">
           {unit.name}
         </div>
-        <div
-          className={cx(
-            "truncate text-[11px] leading-snug",
-            unit.rarity === 4 ? "text-[#3a4a66]" : "text-[#8d8f98]",
-          )}
-        >
+        <div className="truncate text-[11px] leading-snug text-[#8d8f98]">
           {unit.class}
           {unit.faction ? ` · ${unit.faction}` : ""}
         </div>
