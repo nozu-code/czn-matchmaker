@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { getSupabaseConfig, getSupabaseServerKey } from "./env";
 import type { RoomRecord, RoomState, Secrets } from "./types";
 
 export interface RoomStore {
@@ -199,12 +200,18 @@ let store: RoomStore | null = null;
 export function getStore(): RoomStore {
   if (store) return store;
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const config = getSupabaseConfig();
+  const key = getSupabaseServerKey(config);
 
-  if (url && key) {
+  if (config.url && key) {
+    if (!config.secretKey) {
+      console.warn(
+        "[czn] No SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY — using the publishable key for writes. " +
+          "Apply supabase/schema-publishable.sql or add a secret key to keep room tokens private.",
+      );
+    }
     store = new SupabaseStore(
-      createClient(url, key, { auth: { persistSession: false } }),
+      createClient(config.url, key, { auth: { persistSession: false } }),
     );
   } else {
     const dir =

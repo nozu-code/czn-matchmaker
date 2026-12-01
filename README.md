@@ -26,29 +26,40 @@ deploys.
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql).
-3. Copy `.env.example` to `.env.local` and fill in:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public key)
-   - `SUPABASE_SERVICE_ROLE_KEY` (server only — never expose it)
+3. Create `.env.local` with:
+   - `SUPABASE_URL` — Project URL
+   - `SUPABASE_PUBLISHABLE_KEY` — publishable key (safe to expose; Realtime
+     needs it)
+   - `SUPABASE_SECRET_KEY` — secret key, server only (recommended)
 4. Restart `npm run dev`.
+
+Legacy names also work: `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` / `SUPABASE_ANON_KEY`, and
+`SUPABASE_SERVICE_ROLE_KEY`. See [`.env.example`](.env.example).
 
 Now room rows live in Postgres, writes go through the Next.js API with optimistic
 concurrency, and players get instant updates over Supabase Realtime (with polling
 as a fallback). `rooms` is publicly readable so Realtime can stream it;
 `room_secrets` (which holds the player tokens) has RLS on and no policies, so only
-the service role can touch it.
+the secret/service-role key can touch it.
 
-Deploy the repo to Vercel, add the same three env vars, done.
+If you cannot provide a secret key, the app falls back to the publishable key and
+you must also run [`supabase/schema-publishable.sql`](supabase/schema-publishable.sql).
+That mode lets anyone with the publishable key read room tokens and write rooms,
+so use it only for casual/testing deployments.
+
+Deploy the repo to Vercel, add the same env vars, done.
 
 ### Deploying to Vercel
 
 1. Push this folder to a GitHub/GitLab/Bitbucket repo.
 2. In Vercel: **Add New → Project**, import the repo. The framework is detected
    as Next.js; keep the default build command (`npm run build`).
-3. Add the three env vars under **Settings → Environment Variables** for
-   Production, Preview and Development:
-   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-   `SUPABASE_SERVICE_ROLE_KEY`.
+3. Add these env vars under **Settings → Environment Variables** for Production,
+   Preview and Development:
+   - `SUPABASE_URL`
+   - `SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SECRET_KEY` (server only; preferred for secure writes)
 4. Deploy. Vercel gives you `https://<project>.vercel.app`.
 5. Open the site, create a room, copy the invite link, and check it from a second
    browser or phone. Rooms should persist across deploys because they live in

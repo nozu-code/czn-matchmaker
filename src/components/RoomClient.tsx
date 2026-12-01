@@ -40,9 +40,13 @@ type Session = { token: string; slot: Slot };
 export function RoomClient({
   initial,
   realtime,
+  supabaseUrl,
+  supabaseKey,
 }: {
   initial: { state: RoomState; version: number };
   realtime: boolean;
+  supabaseUrl?: string;
+  supabaseKey?: string;
 }) {
   const code = initial.state.code;
   const [state, setState] = useState(initial.state);
@@ -128,7 +132,7 @@ export function RoomClient({
 
   useEffect(() => {
     if (!realtime) return;
-    const client = getBrowserSupabase();
+    const client = getBrowserSupabase(supabaseUrl, supabaseKey);
     if (!client) return;
 
     const channel = client
@@ -153,7 +157,7 @@ export function RoomClient({
     return () => {
       void client.removeChannel(channel);
     };
-  }, [realtime, code, apply]);
+  }, [realtime, code, apply, supabaseUrl, supabaseKey]);
 
   /* ---------------------------------------------------------------- */
   /* actions                                                           */

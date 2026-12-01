@@ -15,6 +15,17 @@ export function jsonError(error: unknown): NextResponse {
   console.error(error);
   const message =
     error instanceof Error ? error.message : "Something went wrong.";
+
+  if (/row-level security|permission denied|not allowed/i.test(message)) {
+    return NextResponse.json(
+      {
+        error:
+          "Supabase blocked the write. Set SUPABASE_SECRET_KEY (recommended) or run supabase/schema-publishable.sql.",
+      },
+      { status: 500 },
+    );
+  }
+
   return NextResponse.json({ error: message }, { status: 500 });
 }
 

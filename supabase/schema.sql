@@ -1,6 +1,9 @@
 -- CZN Rules Matchmaker — Supabase schema
 -- Run this once in the Supabase SQL editor, then restart the app with the
--- three env vars from .env.example.
+-- env vars from .env.example.
+--
+-- Secure setup: include SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY).
+-- If you only have a publishable key, run schema-publishable.sql afterwards.
 
 create table if not exists public.rooms (
   code        text primary key,
@@ -27,8 +30,8 @@ create policy "rooms are publicly readable"
   on public.rooms for select
   using (true);
 
--- room_secrets has RLS enabled and NO policies: only the service role
--- (used by the Next.js API routes) can read or write it.
+-- room_secrets has RLS enabled and NO policies: only the secret key /
+-- service role (used by the Next.js API routes) can read or write it.
 alter table public.room_secrets enable row level security;
 
 -- Stream room updates to subscribed clients.

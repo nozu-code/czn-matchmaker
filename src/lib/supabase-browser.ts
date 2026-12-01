@@ -2,14 +2,23 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-let browserClient: SupabaseClient | null = null;
+let cached: { url: string; key: string; client: SupabaseClient } | null = null;
 
-export function getBrowserSupabase(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+/**
+ * The room page passes the public URL/key down from the server, so this works
+ * with SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY without requiring NEXT_PUBLIC_*
+ * variables. Falls back to the legacy public names for local dev.
+ */
+export function getBrowserSupabase(
+  url = process.env.NEXT_PUBLIC_SUPABASE_URL,
+  key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+): SupabaseClient | null {
   if (!url || !key) return null;
-  browserClient ??= createClient(url, key, {
+  if (cached?.url === url && cached.key === key) return cached.client;
+
+  const client = createClient(url, key, {
     auth: { persistSession: false },
   });
-  return browserClient;
+  cached = { url, key, client };
+  return client;
 }
