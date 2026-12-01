@@ -96,7 +96,7 @@ export function UnitCard({
           loading="lazy"
           draggable={false}
           className={cx(
-            "absolute inset-0 size-full object-cover object-[50%_25%] origin-top scale-[2] translate-y-[10%] transition duration-300",
+            "absolute inset-0 size-full object-cover object-[50%_25%] origin-top scale-[2] translate-y-[-10%] transition duration-300",
             out && !banned && !pick && "opacity-45 grayscale",
             clickable && "group-hover:scale-[2.1]",
           )}
