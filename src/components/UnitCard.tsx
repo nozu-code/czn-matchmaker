@@ -111,7 +111,7 @@ export function UnitCard({
         />
 
         {/* blend the art into the footer */}
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17181c]/80 via-[#17181c]/80 to-transparent" />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17181c]/50 via-[#17181c]/50 to-transparent" />
 
         <span className="pointer-events-none absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
           {classIconUrl ? (
@@ -177,7 +177,7 @@ export function UnitCard({
       </div>
 
       <div className="px-2 pb-1 pt-1">
-        <div className="truncate text-center text-[13px] font-semibold leading-tight text-[#f4f4f5]">
+        <div className="truncate text-center text-[16px] font-semibold leading-tight text-[#f4f4f5]">
           {unit.name}
         </div>
       </div>
