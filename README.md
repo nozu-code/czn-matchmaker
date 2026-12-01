@@ -48,7 +48,8 @@ you must also run [`supabase/schema-publishable.sql`](supabase/schema-publishabl
 That mode lets anyone with the publishable key read room tokens and write rooms,
 so use it only for casual/testing deployments.
 
-Deploy the repo to Vercel, add the same env vars, done.
+Deploy the repo to Vercel, add the same env vars, redeploy, done. Env var changes
+only take effect on a new deployment.
 
 ### Deploying to Vercel
 
@@ -60,10 +61,17 @@ Deploy the repo to Vercel, add the same env vars, done.
    - `SUPABASE_URL`
    - `SUPABASE_PUBLISHABLE_KEY`
    - `SUPABASE_SECRET_KEY` (server only; preferred for secure writes)
-4. Deploy. Vercel gives you `https://<project>.vercel.app`.
-5. Open the site, create a room, copy the invite link, and check it from a second
+4. Redeploy after adding or changing env vars — Vercel does **not** apply them to
+   an existing deployment.
+5. Deploy. Vercel gives you `https://<project>.vercel.app`.
+6. Open the site, create a room, copy the invite link, and check it from a second
    browser or phone. Rooms should persist across deploys because they live in
    Supabase, not on disk.
+
+To confirm which key the running deployment sees, open
+`https://<project>.vercel.app/api/health`. It must show `"store":"supabase"` and
+`"writesUse":"secret"`. If it shows `"writesUse":"publishable"`, the deployment
+was built before `SUPABASE_SECRET_KEY` was added — redeploy it.
 
 The Supabase project must be awake and the schema applied **before** the first
 deploy — on Vercel the local file store cannot work (the filesystem is ephemeral

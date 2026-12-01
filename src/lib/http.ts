@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { RuleError } from "./draft";
+import { getSupabaseConfig } from "./env";
 import { ConflictError, NotFoundError } from "./store";
 
 export function jsonError(error: unknown): NextResponse {
@@ -17,11 +18,12 @@ export function jsonError(error: unknown): NextResponse {
     error instanceof Error ? error.message : "Something went wrong.";
 
   if (/row-level security|permission denied|not allowed/i.test(message)) {
+    const config = getSupabaseConfig();
+    const hint = config.secretKey
+      ? "SUPABASE_SECRET_KEY is visible to this deployment but Supabase still rejected the write. Verify that the value is a valid secret key (sb_secret_…) for this project."
+      : "This deployment is still using the publishable key, so SUPABASE_SECRET_KEY is not visible to it. Vercel only applies env changes to new deployments — add the variable and redeploy (or run supabase/schema-publishable.sql).";
     return NextResponse.json(
-      {
-        error:
-          "Supabase blocked the write. Set SUPABASE_SECRET_KEY (recommended) or run supabase/schema-publishable.sql.",
-      },
+      { error: `Supabase blocked the write. ${hint}` },
       { status: 500 },
     );
   }
