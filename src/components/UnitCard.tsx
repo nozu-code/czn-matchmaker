@@ -102,7 +102,7 @@ export function UnitCard({
         className={cx(
           "relative aspect-square overflow-hidden",
           unit.rarity === 4
-            ? "bg-[#5b8fd6]"
+            ? "bg-[#2f5a9e]"
             : "bg-[radial-gradient(130%_95%_at_50%_18%,#7d6838_0%,#5d4d2c_48%,#2b2821_82%,#191a1d_100%)]",
         )}
       >
@@ -112,7 +112,7 @@ export function UnitCard({
           loading="lazy"
           draggable={false}
           className={cx(
-            "absolute left-0 top-0 h-[200%] w-full max-w-none object-cover object-[50%_10%] transition duration-300",
+            "absolute left-0 top-0 h-[200%] w-full max-w-none object-cover object-[50%_30%] transition duration-300",
             out && !banned && !pick && "opacity-45 grayscale",
             clickable && "group-hover:scale-[1.05]",
           )}

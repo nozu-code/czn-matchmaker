@@ -61,7 +61,7 @@ export function BannedStrip({ state }: { state: RoomState }) {
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="absolute left-0 top-0 h-[200%] w-full max-w-none object-cover object-[50%_10%] opacity-70"
+                  className="absolute left-0 top-0 h-[200%] w-full max-w-none object-cover object-[50%_30%] opacity-70"
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 truncate px-0.5 text-center text-[8px] font-medium text-chalk/80">
