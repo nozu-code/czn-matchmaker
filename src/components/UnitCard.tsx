@@ -84,8 +84,7 @@ export function UnitCard({
         unit.faction ? ` · ${unit.faction}` : ""
       } · ${unit.attribute}`}
       className={cx(
-        "group relative w-full overflow-hidden rounded-lg border text-left transition-all duration-200",
-        unit.rarity === 4 ? "bg-[#5b8fd6]" : "bg-[#17181c]",
+        "group relative w-full overflow-hidden rounded-lg border bg-[#17181c] text-left transition-all duration-200",
         banned && "border-ban/50",
         pick &&
           (pick.both
@@ -99,7 +98,14 @@ export function UnitCard({
           "cursor-pointer hover:-translate-y-0.5 hover:border-white/25 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,.95)]",
       )}
     >
-      <div className="relative aspect-square overflow-hidden bg-[radial-gradient(130%_95%_at_50%_18%,#7d6838_0%,#5d4d2c_48%,#2b2821_82%,#191a1d_100%)]">
+      <div
+        className={cx(
+          "relative aspect-square overflow-hidden",
+          unit.rarity === 4
+            ? "bg-[#5b8fd6]"
+            : "bg-[radial-gradient(130%_95%_at_50%_18%,#7d6838_0%,#5d4d2c_48%,#2b2821_82%,#191a1d_100%)]",
+        )}
+      >
         <img
           src={unit.image}
           alt={unit.name}
