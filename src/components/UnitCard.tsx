@@ -1,30 +1,14 @@
-import {
-  Ban,
-  Crosshair,
-  Flame,
-  Leaf,
-  Moon,
-  Orbit,
-  Scale,
-  Shield,
-  SlidersHorizontal,
-  Sun,
-  Swords,
-  Target,
-} from "lucide-react";
+import { Ban, Flame, Leaf, Moon, Scale, Sun } from "lucide-react";
 import type { Slot, Unit } from "@/lib/types";
 import { cx } from "./ui";
 
-const CLASS_ICON: Record<
-  string,
-  React.ComponentType<{ className?: string; strokeWidth?: number }>
-> = {
-  Vanguard: Shield,
-  Striker: Swords,
-  Ranger: Crosshair,
-  Controller: SlidersHorizontal,
-  Hunter: Target,
-  Psionic: Orbit,
+const CLASS_ICON_URL: Record<string, string> = {
+  Vanguard: "https://cdn.prydwen.gg/images/chaos/icons/class_vanguard.webp",
+  Striker: "https://cdn.prydwen.gg/images/chaos/icons/class_striker.webp",
+  Ranger: "https://cdn.prydwen.gg/images/chaos/icons/class_ranger.webp",
+  Controller: "https://cdn.prydwen.gg/images/chaos/icons/class_controller.webp",
+  Hunter: "https://cdn.prydwen.gg/images/chaos/icons/class_hunter.webp",
+  Psionic: "https://cdn.prydwen.gg/images/chaos/icons/class_psionic.webp",
 };
 
 const ATTRIBUTE_STYLE: Record<
@@ -70,7 +54,7 @@ export function UnitCard({
   disabled?: boolean;
   selected?: boolean;
 }) {
-  const ClassIcon = CLASS_ICON[unit.class];
+  const classIconUrl = CLASS_ICON_URL[unit.class];
   const attribute = ATTRIBUTE_STYLE[unit.attribute];
   const AttributeIcon = attribute?.icon ?? Sun;
   const clickable = Boolean(onClick) && !disabled;
@@ -93,26 +77,26 @@ export function UnitCard({
               ? "border-p1 ring-1 ring-p1/60"
               : "border-p2 ring-1 ring-p2/60"),
         selected && "border-mint ring-2 ring-mint/70",
-        !banned && !pick && !selected && "border-white/[0.08]",
+        !banned &&
+          !pick &&
+          !selected &&
+          (unit.rarity >= 5
+            ? "border-[#d4af37]"
+            : unit.rarity === 4
+              ? "border-[#5b8fd6]"
+              : "border-white/[0.08]"),
         clickable &&
           "cursor-pointer hover:-translate-y-0.5 hover:border-white/25 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,.95)]",
       )}
     >
-      <div
-        className={cx(
-          "relative aspect-square overflow-hidden",
-          unit.rarity === 4
-            ? "bg-[#2f5a9e]"
-            : "bg-[radial-gradient(130%_95%_at_50%_18%,#7d6838_0%,#5d4d2c_48%,#2b2821_82%,#191a1d_100%)]",
-        )}
-      >
+      <div className="relative aspect-square overflow-hidden bg-[#17181c]">
         <img
           src={unit.image}
           alt={unit.name}
           loading="lazy"
           draggable={false}
           className={cx(
-            "absolute inset-0 size-full object-cover object-[50%_25%] origin-top scale-[2] transition duration-300",
+            "absolute inset-0 size-full object-cover object-[50%_25%] origin-top scale-[2] translate-y-[10%] transition duration-300",
             out && !banned && !pick && "opacity-45 grayscale",
             clickable && "group-hover:scale-[2.1]",
           )}
@@ -122,10 +106,12 @@ export function UnitCard({
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17181c] via-[#17181c]/35 to-transparent" />
 
         <span className="pointer-events-none absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
-          {ClassIcon ? (
-            <ClassIcon
-              className="size-[15px] text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]"
-              strokeWidth={1.9}
+          {classIconUrl ? (
+            <img
+              src={classIconUrl}
+              alt=""
+              draggable={false}
+              className="size-[15px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]"
             />
           ) : null}
           <span
