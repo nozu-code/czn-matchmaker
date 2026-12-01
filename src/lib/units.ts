@@ -29,6 +29,17 @@ export const RARITIES: number[] = Array.from(
   new Set(UNITS.map((u) => u.rarity)),
 ).sort((a, b) => b - a);
 
+/** Point-buy costs: top-rarity units cost more. */
+export const FIVE_STAR_COST = 2;
+export const FOUR_STAR_COST = 1;
+
+export function unitCost(unitOrId: Unit | string): number {
+  const unit =
+    typeof unitOrId === "string" ? UNIT_BY_ID.get(unitOrId) : unitOrId;
+  if (!unit) return 0;
+  return unit.rarity >= 5 ? FIVE_STAR_COST : FOUR_STAR_COST;
+}
+
 /** Units that survive the settings' class / attribute filters. */
 export function eligibleUnits(settings: DraftSettings): Unit[] {
   return UNITS.filter(

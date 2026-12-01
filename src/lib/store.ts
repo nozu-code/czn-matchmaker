@@ -130,7 +130,7 @@ class SupabaseStore implements RoomStore {
         .maybeSingle(),
       this.client
         .from("room_secrets")
-        .select("p1_token,p2_token")
+        .select("*")
         .eq("code", code)
         .maybeSingle(),
     ]);
@@ -143,6 +143,7 @@ class SupabaseStore implements RoomStore {
       secrets: {
         p1: secret?.p1_token ?? undefined,
         p2: secret?.p2_token ?? undefined,
+        blind: secret?.blind ?? undefined,
       },
     };
   }
@@ -159,9 +160,15 @@ class SupabaseStore implements RoomStore {
       if (error.code === "23505") throw new ConflictError("Room exists");
       throw new Error(error.message);
     }
+    const secretRow: Record<string, unknown> = {
+      code,
+      p1_token: secrets.p1 ?? null,
+      p2_token: null,
+    };
+    if (secrets.blind !== undefined) secretRow.blind = secrets.blind;
     const { error: secretError } = await this.client
       .from("room_secrets")
-      .insert({ code, p1_token: secrets.p1 ?? null, p2_token: null });
+      .insert(secretRow);
     if (secretError) throw new Error(secretError.message);
     return { code, state, secrets, version: 0 };
   }
@@ -182,11 +189,16 @@ class SupabaseStore implements RoomStore {
     if (!data || data.length === 0) return null;
 
     if (secrets) {
-      const patch: Record<string, string> = {};
+      const patch: Record<string, unknown> = {};
       if (secrets.p1) patch.p1_token = secrets.p1;
       if (secrets.p2) patch.p2_token = secrets.p2;
+      if (secrets.blind !== undefined) patch.blind = secrets.blind;
       if (Object.keys(patch).length > 0) {
-        await this.client.from("room_secrets").update(patch).eq("code", code);
+        const { error: secretError } = await this.client
+          .from("room_secrets")
+          .update(patch)
+          .eq("code", code);
+        if (secretError) throw new Error(secretError.message);
       }
     }
     return { code, state, secrets: secrets ?? {}, version: expectedVersion + 1 };

@@ -59,14 +59,16 @@ export function UnitCard({
   out,
   onClick,
   disabled,
+  selected,
 }: {
   unit: Unit;
-  pick?: { slot: Slot; order: number } | null;
+  pick?: { slot: Slot; order: number; both?: boolean } | null;
   banned?: boolean;
   out?: boolean;
   onClick?: () => void;
   compact?: boolean;
   disabled?: boolean;
+  selected?: boolean;
 }) {
   const ClassIcon = CLASS_ICON[unit.class];
   const attribute = ATTRIBUTE_STYLE[unit.attribute];
@@ -85,10 +87,13 @@ export function UnitCard({
         "group relative w-full overflow-hidden rounded-lg border bg-[#17181c] text-left transition-all duration-200",
         banned && "border-ban/50",
         pick &&
-          (pick.slot === "p1"
-            ? "border-p1 ring-1 ring-p1/60"
-            : "border-p2 ring-1 ring-p2/60"),
-        !banned && !pick && "border-white/[0.08]",
+          (pick.both
+            ? "border-mint ring-1 ring-mint/60"
+            : pick.slot === "p1"
+              ? "border-p1 ring-1 ring-p1/60"
+              : "border-p2 ring-1 ring-p2/60"),
+        selected && "border-mint ring-2 ring-mint/70",
+        !banned && !pick && !selected && "border-white/[0.08]",
         clickable &&
           "cursor-pointer hover:-translate-y-0.5 hover:border-white/25 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,.95)]",
       )}
@@ -130,12 +135,27 @@ export function UnitCard({
           <span
             className={cx(
               "absolute right-1.5 top-1.5 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold backdrop-blur-sm",
-              pick.slot === "p1"
-                ? "border-p1/50 bg-black/55 text-p1"
-                : "border-p2/50 bg-black/55 text-p2",
+              pick.both
+                ? "border-mint/50 bg-black/55 text-mint"
+                : pick.slot === "p1"
+                  ? "border-p1/50 bg-black/55 text-p1"
+                  : "border-p2/50 bg-black/55 text-p2",
             )}
           >
-            P{pick.slot === "p1" ? 1 : 2} · {pick.order}
+            {pick.both
+              ? "P1 ⇄ P2"
+              : `P${pick.slot === "p1" ? 1 : 2} · ${pick.order}`}
+          </span>
+        ) : null}
+
+        {selected ? (
+          <span className="pointer-events-none absolute inset-0 grid place-items-center bg-mint/15">
+            <span className="flex items-center gap-1 rounded-md border border-mint/60 bg-black/70 px-2 py-1 text-mint">
+              <Ban className="size-3.5" strokeWidth={2.5} />
+              <span className="display text-[10px] font-bold tracking-[0.18em]">
+                SELECTED
+              </span>
+            </span>
           </span>
         ) : null}
 

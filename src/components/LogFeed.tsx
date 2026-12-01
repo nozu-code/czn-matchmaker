@@ -10,6 +10,7 @@ const TONE: Record<LogEntry["kind"], string> = {
   pick: "bg-p2",
   roll: "bg-p2/70",
   timeout: "bg-ban/70",
+  blind: "bg-mint/60",
   reset: "bg-fog/50",
 };
 

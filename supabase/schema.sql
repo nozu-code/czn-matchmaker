@@ -16,8 +16,14 @@ create table if not exists public.rooms (
 create table if not exists public.room_secrets (
   code      text primary key references public.rooms(code) on delete cascade,
   p1_token  text,
-  p2_token  text
+  p2_token  text,
+  -- hidden blind-ban selections (only used while a blind phase is running)
+  blind     jsonb
 );
+
+-- Existing deployments: add the column if this schema was run before the
+-- blind-ban feature existed.
+alter table public.room_secrets add column if not exists blind jsonb;
 
 create index if not exists rooms_updated_at_idx on public.rooms (updated_at desc);
 

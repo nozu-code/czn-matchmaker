@@ -10,10 +10,12 @@ import {
 } from "react";
 import {
   ArrowLeft,
+  Ban,
   Check,
   Crown,
   Hourglass,
   Copy,
+  Lock,
   Radio,
   RefreshCw,
   Share2,
@@ -22,11 +24,18 @@ import {
   Users,
   Wifi,
   WifiOff,
+  X,
 } from "lucide-react";
 import { describeRules, occupiedIds } from "@/lib/draft";
 import { eligibleUnits, unitName } from "@/lib/units";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
-import type { Action, DraftSettings, RoomState, Slot } from "@/lib/types";
+import type {
+  Action,
+  BlindState,
+  DraftSettings,
+  RoomState,
+  Slot,
+} from "@/lib/types";
 import { MatchBar } from "./MatchBar";
 import { RulesEditor } from "./RulesEditor";
 import { UnitGrid } from "./UnitGrid";
@@ -61,6 +70,7 @@ export function RoomClient({
   const [joining, setJoining] = useState(false);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState<number | null>(null);
+  const [blindSelection, setBlindSelection] = useState<string[]>([]);
 
   const settingsDraft = useRef<DraftSettings | null>(null);
   const timeoutGuard = useRef<number | null>(null);
@@ -235,15 +245,25 @@ export function RoomClient({
   const isHost = Boolean(myPlayer?.host);
   const p2 = state.players.find((p) => p.slot === "p2");
   const turn = state.turn;
-  const isMyTurn =
-    Boolean(turn && mySlot && turn.slot === mySlot) &&
-    state.phase !== "done" &&
-    state.phase !== "lobby";
+  const blind = state.blind;
+  const isBlind = Boolean(turn?.simultaneous && blind);
+  const myLocked = Boolean(
+    isBlind && mySlot && blind ? blind.locked[mySlot] : false,
+  );
+  const canBlindAct = Boolean(isBlind && mySlot && !myLocked);
+  const isMyTurn = isBlind
+    ? canBlindAct
+    : Boolean(turn && mySlot && turn.slot === mySlot) &&
+      state.phase !== "done" &&
+      state.phase !== "lobby";
   const secondsLeft =
     turn?.endsAt != null && now != null
       ? Math.max(0, Math.ceil((turn.endsAt - now) / 1000))
       : null;
   const timedOut = secondsLeft === 0;
+  const blindKey = `${state.turnIndex}:${blind?.stage ?? ""}:${
+    blind?.required ?? 0
+  }`;
 
   const poolIds = useMemo(() => {
     if (state.pool.length > 0) return new Set(state.pool);
@@ -257,12 +277,21 @@ export function RoomClient({
   /* ---------------------------------------------------------------- */
 
   useEffect(() => {
-    if (!turn?.endsAt || !isMyTurn || now == null) return;
+    setBlindSelection([]);
+  }, [blindKey]);
+
+  useEffect(() => {
+    if (myLocked) setBlindSelection([]);
+  }, [myLocked]);
+
+  useEffect(() => {
+    if (!turn?.endsAt || !myPlayer || now == null) return;
     if (now < turn.endsAt) return;
+    if (!turn.simultaneous && turn.slot !== mySlot) return;
     if (timeoutGuard.current === turn.endsAt) return;
     timeoutGuard.current = turn.endsAt;
     void act({ type: "timeout" });
-  }, [now, turn, isMyTurn, act]);
+  }, [now, turn, mySlot, myPlayer, act]);
 
   useEffect(() => {
     if (!notice) return;
@@ -292,6 +321,28 @@ export function RoomClient({
       type: "start",
       settings: settingsDraft.current ?? state.settings,
     });
+  }
+
+  function toggleBlind(unitId: string) {
+    if (!canBlindAct || !blind) return;
+    if (blindSelection.includes(unitId)) {
+      setBlindSelection((current) => current.filter((id) => id !== unitId));
+      return;
+    }
+    if (blindSelection.length >= blind.required) {
+      setNotice(
+        `You can lock ${blind.required} ban${
+          blind.required === 1 ? "" : "s"
+        } this round.`,
+      );
+      return;
+    }
+    setBlindSelection((current) => [...current, unitId]);
+  }
+
+  function lockBlind() {
+    if (!blind || blindSelection.length !== blind.required) return;
+    void act({ type: "blindBans", unitIds: blindSelection });
   }
 
   /* ---------------------------------------------------------------- */
@@ -428,56 +479,75 @@ export function RoomClient({
               </>
             ) : (
               <>
-                <div className="panel flex flex-wrap items-center gap-3 p-3">
-                  <span
-                    className={cx(
-                      "size-2 rounded-full",
-                      turn?.slot === "p1" ? "bg-p1" : "bg-p2",
-                      isMyTurn && "animate-pulse",
-                    )}
+                {isBlind && blind ? (
+                  <BlindBanBar
+                    blind={blind}
+                    mySlot={mySlot}
+                    secondsLeft={secondsLeft}
+                    timedOut={timedOut}
+                    canAct={canBlindAct}
+                    myLocked={myLocked}
+                    selection={blindSelection}
+                    busy={busy}
+                    onToggle={toggleBlind}
+                    onLock={lockBlind}
+                    onTimeout={() => act({ type: "timeout" })}
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold">
-                      {isMyTurn
-                        ? `Your ${turn?.kind}`
-                        : `${turn?.slot === "p1" ? "P1" : "P2"} is ${
-                            turn?.kind === "ban" ? "banning" : "picking"
-                          }`}
+                ) : (
+                  <div className="panel flex flex-wrap items-center gap-3 p-3">
+                    <span
+                      className={cx(
+                        "size-2 rounded-full",
+                        turn?.slot === "p1" ? "bg-p1" : "bg-p2",
+                        isMyTurn && "animate-pulse",
+                      )}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-semibold">
+                        {isMyTurn
+                          ? `Your ${turn?.kind}`
+                          : `${turn?.slot === "p1" ? "P1" : "P2"} is ${
+                              turn?.kind === "ban" ? "banning" : "picking"
+                            }`}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-fog">
+                        {secondsLeft != null
+                          ? timedOut
+                            ? "Time is up — rolling a random unit."
+                            : `${secondsLeft}s left`
+                          : "No timer on this room"}
+                        {turn && state.timeBanks[turn.slot] > 0
+                          ? ` · +${state.timeBanks[turn.slot]}s bank`
+                          : ""}
+                        {" · "}
+                        {state.pool.length - taken.size} units left
+                      </div>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-fog">
-                      {secondsLeft != null
-                        ? timedOut
-                          ? "Time is up — rolling a random unit."
-                          : `${secondsLeft}s left`
-                        : "No timer on this room"}
-                      {" · "}
-                      {state.pool.length - taken.size} units left
-                    </div>
+                    {isMyTurn ? (
+                      <Button
+                        variant={turn?.slot === "p1" ? "p1" : "p2"}
+                        size="sm"
+                        onClick={() => act({ type: "randomSelect" })}
+                        disabled={busy}
+                      >
+                        <Shuffle className="size-3.5" />
+                        Random {turn?.kind}
+                      </Button>
+                    ) : myPlayer && timedOut ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => act({ type: "timeout" })}
+                      >
+                        <Timer className="size-3.5" /> Roll for them
+                      </Button>
+                    ) : (
+                      <Badge tone="neutral">
+                        <Hourglass className="size-2.5" /> waiting
+                      </Badge>
+                    )}
                   </div>
-                  {isMyTurn ? (
-                    <Button
-                      variant={turn?.slot === "p1" ? "p1" : "p2"}
-                      size="sm"
-                      onClick={() => act({ type: "randomSelect" })}
-                      disabled={busy}
-                    >
-                      <Shuffle className="size-3.5" />
-                      Random {turn?.kind}
-                    </Button>
-                  ) : myPlayer && timedOut ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => act({ type: "timeout" })}
-                    >
-                      <Timer className="size-3.5" /> Roll for them
-                    </Button>
-                  ) : (
-                    <Badge tone="neutral">
-                      <Hourglass className="size-2.5" /> waiting
-                    </Badge>
-                  )}
-                </div>
+                )}
 
                 <BannedStrip state={state} />
 
@@ -485,7 +555,14 @@ export function RoomClient({
                   state={state}
                   canAct={isMyTurn}
                   actionKind={turn?.kind ?? null}
-                  onSelect={(unitId) => act({ type: "select", unitId })}
+                  actorSlot={isBlind ? mySlot : turn?.slot ?? null}
+                  selectedIds={isBlind ? blindSelection : undefined}
+                  selectionLimit={isBlind ? blind?.required : undefined}
+                  onSelect={
+                    isBlind
+                      ? toggleBlind
+                      : (unitId) => act({ type: "select", unitId })
+                  }
                   poolIds={poolIds}
                 />
               </>
@@ -713,6 +790,128 @@ function RulesSummary({ state }: { state: RoomState }) {
           {state.bans.units.slice(0, 3).map(unitName).join(", ")}
           {state.bans.units.length > 3 ? "…" : ""}
         </p>
+      ) : null}
+    </div>
+  );
+}
+
+function BlindBanBar({
+  blind,
+  mySlot,
+  secondsLeft,
+  timedOut,
+  canAct,
+  myLocked,
+  selection,
+  busy,
+  onToggle,
+  onLock,
+  onTimeout,
+}: {
+  blind: BlindState;
+  mySlot: Slot | null;
+  secondsLeft: number | null;
+  timedOut: boolean;
+  canAct: boolean;
+  myLocked: boolean;
+  selection: string[];
+  busy: boolean;
+  onToggle: (unitId: string) => void;
+  onLock: () => void;
+  onTimeout: () => void;
+}) {
+  const required = blind.required;
+  const full = selection.length === required;
+
+  return (
+    <div className="panel p-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="grid size-10 shrink-0 place-items-center rounded-xl border border-mint/30 bg-mint/10 text-mint">
+          <Lock className="size-4" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-semibold">
+            {blind.stage === "mid" ? "Mid-draft blind bans" : "Blind bans"}
+          </div>
+          <div className="mt-0.5 text-[11px] text-fog">
+            {secondsLeft != null
+              ? timedOut
+                ? "Time is up — unresolved bans will lock at random."
+                : `${secondsLeft}s left`
+              : "No timer on this room"}
+            {" · "}Hidden until both players lock · duplicates collapse.
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span
+              className={cx(
+                "rounded border px-1.5 py-0.5 font-mono",
+                blind.locked.p1
+                  ? "border-p1/40 text-p1"
+                  : "border-line text-fog",
+              )}
+            >
+              P1 {blind.locked.p1 ? "locked" : `${blind.counts.p1}/${required}`}
+            </span>
+            <span
+              className={cx(
+                "rounded border px-1.5 py-0.5 font-mono",
+                blind.locked.p2
+                  ? "border-p2/40 text-p2"
+                  : "border-line text-fog",
+              )}
+            >
+              P2 {blind.locked.p2 ? "locked" : `${blind.counts.p2}/${required}`}
+            </span>
+            {canAct ? (
+              <span className="font-mono text-mint">
+                {selection.length}/{required} selected
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        {canAct ? (
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={onLock}
+            disabled={busy || !full}
+          >
+            <Lock className="size-3.5" />
+            Lock {required} ban{required === 1 ? "" : "s"}
+          </Button>
+        ) : myLocked ? (
+          <Badge tone="mint">
+            <Lock className="size-2.5" /> locked
+          </Badge>
+        ) : timedOut && mySlot ? (
+          <Button size="sm" variant="outline" onClick={onTimeout}>
+            <Timer className="size-3.5" /> Resolve random
+          </Button>
+        ) : (
+          <Badge tone="neutral">
+            <Hourglass className="size-2.5" />
+            {mySlot ? "waiting" : "spectating"}
+          </Badge>
+        )}
+      </div>
+
+      {canAct && selection.length > 0 ? (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-line/60 pt-2">
+          <span className="label mr-1">Your secret picks</span>
+          {selection.map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onToggle(id)}
+              className="inline-flex items-center gap-1 rounded-full border border-mint/30 bg-mint/5 px-2 py-0.5 text-[11px] text-mint transition hover:bg-mint/10"
+            >
+              <Ban className="size-2.5" />
+              {unitName(id)}
+              <X className="size-2.5 opacity-70" />
+            </button>
+          ))}
+        </div>
       ) : null}
     </div>
   );

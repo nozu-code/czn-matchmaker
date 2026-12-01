@@ -13,27 +13,50 @@ export function UnitGrid({
   actionKind,
   onSelect,
   poolIds,
+  actorSlot = null,
+  selectedIds,
+  selectionLimit,
 }: {
   state: RoomState;
   canAct: boolean;
   actionKind: "ban" | "pick" | null;
   onSelect: (unitId: string) => void;
   poolIds: Set<string>;
+  /** Whose action is being resolved; enables mirror-pick availability. */
+  actorSlot?: Slot | null;
+  /** Simulated selection used by the blind-ban panel. */
+  selectedIds?: string[];
+  selectionLimit?: number;
 }) {
   const [query, setQuery] = useState("");
   const [classFilter, setClassFilter] = useState<string | null>(null);
   const [attrFilter, setAttrFilter] = useState<string | null>(null);
   const [hideTaken, setHideTaken] = useState(false);
 
+  const otherSlot: Slot | null =
+    actorSlot === "p1" ? "p2" : actorSlot === "p2" ? "p1" : null;
+  const selectedSet = useMemo(() => new Set(selectedIds ?? []), [selectedIds]);
+
   const pickMap = useMemo(() => {
-    const map = new Map<string, { slot: Slot; order: number }>();
-    (["p1", "p2"] as Slot[]).forEach((slot) => {
+    const map = new Map<
+      string,
+      { slot: Slot; order: number; both?: boolean }
+    >();
+    const order: Slot[] = actorSlot
+      ? [otherSlot!, actorSlot]
+      : ["p1", "p2"];
+    order.forEach((slot) => {
       state.picks[slot].forEach((id, index) => {
-        map.set(id, { slot, order: index + 1 });
+        const previous = map.get(id);
+        map.set(id, {
+          slot,
+          order: index + 1,
+          ...(previous ? { both: true } : {}),
+        });
       });
     });
     return map;
-  }, [state.picks]);
+  }, [state.picks, actorSlot, otherSlot]);
 
   const banned = useMemo(() => new Set(state.bans.units), [state.bans.units]);
 
@@ -54,7 +77,11 @@ export function UnitGrid({
     });
   }, [query, classFilter, attrFilter, hideTaken, pickMap, banned]);
 
-  const takenCount = state.bans.units.length + state.picks.p1.length + state.picks.p2.length;
+  const takenCount = new Set([
+    ...state.bans.units,
+    ...state.picks.p1,
+    ...state.picks.p2,
+  ]).size;
   const hasFilters = Boolean(query || classFilter || attrFilter || hideTaken);
 
   return (
@@ -147,7 +174,21 @@ export function UnitGrid({
             const isBanned = banned.has(unit.id);
             const pick = pickMap.get(unit.id) ?? null;
             const out = !poolIds.has(unit.id);
-            const clickable = canAct && !isBanned && !pick && !out;
+            const pickedByMe = actorSlot
+              ? state.picks[actorSlot].includes(unit.id)
+              : false;
+            const pickedByOther = otherSlot
+              ? state.picks[otherSlot].includes(unit.id)
+              : false;
+            const blockedByPick = actorSlot
+              ? actionKind === "ban"
+                ? state.picks.p1.includes(unit.id) ||
+                  state.picks.p2.includes(unit.id)
+                : pickedByMe ||
+                  (!state.settings.mirrorPicks && pickedByOther)
+              : true;
+            const clickable =
+              canAct && !isBanned && !blockedByPick && !out;
             return (
               <UnitCard
                 key={unit.id}
@@ -155,6 +196,7 @@ export function UnitGrid({
                 pick={pick}
                 banned={isBanned}
                 out={out}
+                selected={selectedSet.has(unit.id)}
                 disabled={!clickable}
                 onClick={clickable ? () => onSelect(unit.id) : undefined}
               />
@@ -165,8 +207,11 @@ export function UnitGrid({
 
       {canAct ? (
         <div className="text-center text-[11px] text-fog">
-          Click a unit to {actionKind === "ban" ? "ban" : "pick"} it. Hover to
-          check class and attribute.
+          {actionKind === "ban" && selectionLimit
+            ? `Selected ${selectedSet.size}/${selectionLimit} — click a unit to toggle it, then lock the bans.`
+            : `Click a unit to ${
+                actionKind === "ban" ? "ban" : "pick"
+              } it. Hover to check class and attribute.`}
         </div>
       ) : null}
     </div>

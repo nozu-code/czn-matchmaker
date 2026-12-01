@@ -149,6 +149,44 @@ export function Stepper({
   );
 }
 
+export function Switch({
+  checked,
+  onChange,
+  disabled,
+  label,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cx(
+        "relative h-6 w-11 shrink-0 rounded-full border transition disabled:opacity-40",
+        checked
+          ? "border-mint/60 bg-mint/20"
+          : "border-line bg-ink/70",
+      )}
+    >
+      <span
+        className={cx(
+          "absolute top-0.5 size-[18px] rounded-full transition-all",
+          checked
+            ? "left-[22px] bg-mint shadow-[0_0_10px_rgba(111,240,192,.5)]"
+            : "left-0.5 bg-fog/60",
+        )}
+      />
+    </button>
+  );
+}
+
 export function Chip({
   active,
   children,

@@ -10,6 +10,7 @@ import {
   createRoom,
   newCode,
   newToken,
+  normalizeState,
   slotFromToken,
 } from "./draft";
 import type {
@@ -26,7 +27,7 @@ export function publicRoom(record: RoomRecord): {
   state: RoomState;
   version: number;
 } {
-  return { state: record.state, version: record.version };
+  return { state: normalizeState(record.state), version: record.version };
 }
 
 export async function createRoomRecord(
@@ -49,7 +50,9 @@ export async function createRoomRecord(
 }
 
 export async function fetchRoom(code: string): Promise<RoomRecord | null> {
-  return getStore().get(normalizeCode(code));
+  const record = await getStore().get(normalizeCode(code));
+  if (!record) return null;
+  return { ...record, state: normalizeState(record.state) };
 }
 
 export async function joinRoom(
@@ -65,7 +68,7 @@ export async function joinRoom(
     if (record.secrets.p2) throw new RuleError("This room is already full.");
 
     const token = newToken();
-    const state = addPlayer(record.state, name);
+    const state = addPlayer(normalizeState(record.state), name);
     const updated = await store.update(roomCode, record.version, state, {
       ...record.secrets,
       p2: token,
@@ -88,8 +91,19 @@ export async function performAction(
     if (!record) throw new NotFoundError("Room not found.");
 
     const slot = slotFromToken(record.secrets, token);
-    const state = applyAction(record.state, action, slot);
-    const updated = await store.update(roomCode, record.version, state);
+    const result = applyAction(
+      record.state,
+      action,
+      slot,
+      Date.now(),
+      record.secrets,
+    );
+    const updated = await store.update(
+      roomCode,
+      record.version,
+      result.state,
+      result.secrets,
+    );
     if (updated) return { record: updated, slot };
   }
   throw new ConflictError("The room is busy. Try again.");

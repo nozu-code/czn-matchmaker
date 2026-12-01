@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, RotateCcw, Swords } from "lucide-react";
+import { Check, Copy, RotateCcw, Sparkles, Swords } from "lucide-react";
+import { teamPoints } from "@/lib/draft";
 import { unit, unitName } from "@/lib/units";
 import type { RoomState, Slot } from "@/lib/types";
 import { UnitCard } from "./UnitCard";
@@ -28,12 +29,19 @@ export function TeamResult({
     ];
     (["p1", "p2"] as Slot[]).forEach((slot) => {
       const player = state.players.find((p) => p.slot === slot);
+      const points =
+        state.settings.pointBudget > 0
+          ? ` — ${teamPoints(state, slot)}/${state.settings.pointBudget} pts`
+          : "";
       lines.push(
-        `${slot === "p1" ? "P1" : "P2"} ${player ? `(${player.name})` : ""}: ${
+        `${slot === "p1" ? "P1" : "P2"} ${player ? `(${player.name})` : ""}${points}: ${
           state.picks[slot].map(unitName).join(", ") || "—"
         }`,
       );
     });
+    if (state.wildcard) {
+      lines.push(`Wildcard (both teams): ${unitName(state.wildcard)}`);
+    }
     if (state.bans.units.length) {
       lines.push(`Banned units: ${state.bans.units.map(unitName).join(", ")}`);
     }
@@ -91,6 +99,10 @@ function TeamColumn({ state, slot }: { state: RoomState; slot: Slot }) {
   const player = state.players.find((p) => p.slot === slot);
   const picks = state.picks[slot];
   const tone = slot === "p1" ? "p1" : "p2";
+  const points = teamPoints(state, slot);
+  const attributes = new Set(
+    picks.map((id) => unit(id)?.attribute).filter(Boolean),
+  );
 
   return (
     <div
@@ -117,9 +129,24 @@ function TeamColumn({ state, slot }: { state: RoomState; slot: Slot }) {
             {player?.name ?? (slot === "p1" ? "Player 1" : "Player 2")}
           </span>
         </div>
-        <span className="font-mono text-[11px] text-fog">
-          {picks.length} unit{picks.length === 1 ? "" : "s"}
-        </span>
+        <div className="flex flex-col items-end gap-0.5 font-mono text-[11px] text-fog">
+          <span>
+            {picks.length} unit{picks.length === 1 ? "" : "s"}
+          </span>
+          <span>
+            {attributes.size} attr
+            {state.settings.pointBudget > 0 ? (
+              <span
+                className={
+                  points > state.settings.pointBudget ? "text-ban" : "text-mint"
+                }
+              >
+                {" "}
+                · {points}/{state.settings.pointBudget} pts
+              </span>
+            ) : null}
+          </span>
+        </div>
       </div>
 
       {picks.length === 0 ? (
@@ -132,8 +159,13 @@ function TeamColumn({ state, slot }: { state: RoomState; slot: Slot }) {
             const item = unit(id);
             if (!item) return null;
             return (
-              <div key={id} className="anim-pop">
+              <div key={id} className="anim-pop relative">
                 <UnitCard unit={item} compact />
+                {id === state.wildcard ? (
+                  <span className="absolute left-1 top-1 inline-flex items-center gap-1 rounded border border-mint/50 bg-black/70 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-mint backdrop-blur-sm">
+                    <Sparkles className="size-2.5" /> wildcard
+                  </span>
+                ) : null}
               </div>
             );
           })}

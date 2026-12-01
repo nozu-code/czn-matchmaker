@@ -8,20 +8,24 @@ import {
   ChevronRight,
   Dices,
   Loader2,
+  Lock,
+  Repeat,
   Sparkles,
   Swords,
+  Timer,
   Users,
-  Wand2,
 } from "lucide-react";
 import { PRESETS } from "@/lib/draft";
 import { UNITS } from "@/lib/units";
 import { Badge, Button, TextInput, cx } from "@/components/ui";
 
 const RULES = [
-  { icon: Ban, label: "Random unit bans" },
-  { icon: Wand2, label: "Class bans" },
-  { icon: Sparkles, label: "Attribute bans" },
-  { icon: Dices, label: "Unit roulette" },
+  { icon: Repeat, label: "Mirror picks" },
+  { icon: Dices, label: "First-pick coin flip" },
+  { icon: Lock, label: "Blind bans" },
+  { icon: Ban, label: "Random bans" },
+  { icon: Timer, label: "Time bank" },
+  { icon: Sparkles, label: "Forced wildcard" },
   { icon: Swords, label: "Dota-style draft" },
 ];
 

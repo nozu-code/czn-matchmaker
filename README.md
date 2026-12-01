@@ -4,6 +4,9 @@ Two-player draft rooms for **Chaos Zero Nightmare** custom matches: random bans,
 class/attribute bans, unit roulette and a Dota-style snake draft, with the full
 40-unit released roster and art.
 
+- **Draft rulelets** — mirror picks, host/guest/coin-flip first slot, optional
+  mid-draft bans, simultaneous blind bans, a reserve time bank, per-class and
+  per-attribute caps, a rarity point budget, and a forced wildcard unit.
 - **Zero setup mode** — `npm run dev` works out of the box (rooms stored on disk).
 - **Production mode** — plug in Supabase for persistent rooms + realtime.
 - No accounts. A room code and a secret token in `localStorage` is all it takes.
@@ -26,6 +29,8 @@ deploys.
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql).
+   Re-run it after updating an existing project: the script is idempotent and
+   adds the `room_secrets.blind` column used by blind bans.
 3. Create `.env.local` with:
    - `SUPABASE_URL` — Project URL
    - `SUPABASE_PUBLISHABLE_KEY` — publishable key (safe to expose; Realtime
@@ -94,13 +99,31 @@ lobby → resolve random bans → ban turns ↔ pick turns → done
 - **Random bans** are resolved server-side at match start: class bans remove whole
   classes, attribute bans remove whole attributes, unit bans remove individual
   units. Counts are clamped so there is always something left to draft.
-- **Interactive draft** uses Dota snake order: 1-2-2-1-1-2. Host bans first.
+- **Interactive draft** uses Dota snake order (1-2-2-1-1-2). The first slot comes
+  from the host/guest/coin-flip setting and drives the first ban and first pick.
+- **Mid-draft bans** insert a second ban round after the first two picks each,
+  but only when more picks remain.
+- **Blind bans** make both players lock the same ban phase at once. Choices live
+  in `room_secrets.blind`, never in the publicly readable `rooms.state`; only
+  the lock counts are public. Overlapping bans collapse to one ban slot.
+- **Mirror picks** leave a unit drafted by one player available to the other.
+  Without it, each unit is claimed once across both teams.
+- **Composition limits** enforce an optional max per class, max per attribute,
+  and minimum number of distinct attributes; invalid picks are rejected before
+  they reach the team.
+- **Point budget** charges 2 points for a 5★ unit and 1 for a 4★ unit. The
+  reducer reserves one point for every remaining pick so a team cannot paint
+  itself into an unaffordable corner.
+- **Wildcard** rolls one unit at match start and places it on both teams; it is
+  free for the point budget and appears on both final teams.
+- **Reserve time bank** gives each player bonus seconds. When a turn timer
+  expires, the bank is spent automatically to extend the turn; with no bank left
+  the server rolls a random legal unit.
 - **Determinism** — every random draw is `hash(seed + ":" + cursor)`. The seed is
   shown in the room, so a match can be replayed/verified.
-- **Turn timer** — the server stores `endsAt`. When it passes, the acting client
-  (or the opponent) posts `timeout` and the server rolls a random legal unit.
 - **Actions are validated server-side** (host-only settings, turn ownership,
-  unit availability), then written with an optimistic version check and retried.
+  legality, caps and budget), then written with an optimistic version check and
+  retried.
 
 `src/app/api/rooms/[code]/action/route.ts` is the only mutating endpoint. It
 requires the `x-player-token` header, which maps to `p1`/`p2` via `room_secrets`.
@@ -135,8 +158,10 @@ npm run dev            # in one terminal
 node scripts/smoke.mjs http://localhost:3000
 ```
 
-Creates a room, joins, readies both players, runs a full ban/pick draft, checks
-turn enforcement and rematch, and renders both pages.
+Creates rooms, joins, readies both players and runs five end-to-end scenarios:
+mirror picks with guest priority, mid bans, wildcard and composition caps;
+blind bans with hidden choices and duplicate collapse; point-budget rejection;
+reserve time-bank spending; and page rendering plus rematch enforcement.
 
 ## Known limits
 

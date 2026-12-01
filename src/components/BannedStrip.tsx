@@ -1,4 +1,4 @@
-import { Ban } from "lucide-react";
+import { Ban, Lock } from "lucide-react";
 import { unit } from "@/lib/units";
 import type { RoomState } from "@/lib/types";
 
@@ -6,7 +6,8 @@ export function BannedStrip({ state }: { state: RoomState }) {
   const hasAnything =
     state.bans.units.length > 0 ||
     state.bans.classes.length > 0 ||
-    state.bans.attributes.length > 0;
+    state.bans.attributes.length > 0 ||
+    Boolean(state.blind);
 
   if (!hasAnything) return null;
 
@@ -16,6 +17,15 @@ export function BannedStrip({ state }: { state: RoomState }) {
         <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ban">
           <Ban className="size-3" /> Banned
         </span>
+
+        {state.blind ? (
+          <span className="inline-flex items-center gap-1 rounded-md border border-mint/30 bg-mint/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-mint">
+            <Lock className="size-2.5" />
+            {state.blind.stage === "mid" ? "mid " : ""}blind · P1{" "}
+            {state.blind.locked.p1 ? "locked" : "choosing"} · P2{" "}
+            {state.blind.locked.p2 ? "locked" : "choosing"}
+          </span>
+        ) : null}
 
         {state.bans.classes.map((item) => (
           <span
