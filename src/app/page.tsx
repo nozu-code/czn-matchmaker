@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Ban,
-  ChevronRight,
   Dices,
   Loader2,
   Lock,
@@ -107,14 +106,6 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <a
-          href="https://czn.gg/characters/"
-          target="_blank"
-          rel="noreferrer"
-          className="hidden items-center gap-1 text-[11px] text-fog transition hover:text-chalk sm:flex"
-        >
-          Unit data from czn.gg <ChevronRight className="size-3" />
-        </a>
       </header>
 
       <section className="mx-auto max-w-[1200px] px-5 pb-16 pt-6 sm:pt-12">
