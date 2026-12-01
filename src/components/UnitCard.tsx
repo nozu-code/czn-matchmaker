@@ -84,7 +84,8 @@ export function UnitCard({
         unit.faction ? ` · ${unit.faction}` : ""
       } · ${unit.attribute}`}
       className={cx(
-        "group relative w-full overflow-hidden rounded-lg border bg-[#17181c] text-left transition-all duration-200",
+        "group relative w-full overflow-hidden rounded-lg border text-left transition-all duration-200",
+        unit.rarity === 4 ? "bg-[#bcd6f7]" : "bg-[#17181c]",
         banned && "border-ban/50",
         pick &&
           (pick.both
@@ -105,14 +106,21 @@ export function UnitCard({
           loading="lazy"
           draggable={false}
           className={cx(
-            "absolute left-0 top-0 h-[166.67%] w-full max-w-none object-cover object-top transition duration-300",
+            "absolute left-0 top-0 h-[200%] w-full max-w-none object-cover object-[50%_10%] transition duration-300",
             out && !banned && !pick && "opacity-45 grayscale",
             clickable && "group-hover:scale-[1.05]",
           )}
         />
 
         {/* blend the art into the footer */}
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17181c] via-[#17181c]/35 to-transparent" />
+        <span
+          className={cx(
+            "pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t to-transparent",
+            unit.rarity === 4
+              ? "from-[#bcd6f7] via-[#bcd6f7]/35"
+              : "from-[#17181c] via-[#17181c]/35",
+          )}
+        />
 
         <span className="pointer-events-none absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
           {ClassIcon ? (
@@ -169,10 +177,20 @@ export function UnitCard({
       </div>
 
       <div className="px-2.5 pb-2 pt-1.5">
-        <div className="truncate text-[13px] font-semibold leading-tight text-[#f4f4f5]">
+        <div
+          className={cx(
+            "truncate text-[13px] font-semibold leading-tight",
+            unit.rarity === 4 ? "text-[#1a2a44]" : "text-[#f4f4f5]",
+          )}
+        >
           {unit.name}
         </div>
-        <div className="truncate text-[11px] leading-snug text-[#8d8f98]">
+        <div
+          className={cx(
+            "truncate text-[11px] leading-snug",
+            unit.rarity === 4 ? "text-[#3a4a66]" : "text-[#8d8f98]",
+          )}
+        >
           {unit.class}
           {unit.faction ? ` · ${unit.faction}` : ""}
         </div>
