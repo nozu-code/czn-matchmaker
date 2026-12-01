@@ -84,7 +84,7 @@ export function UnitCard({
         unit.faction ? ` · ${unit.faction}` : ""
       } · ${unit.attribute}`}
       className={cx(
-        "group relative w-full overflow-hidden rounded-lg border-2 bg-transparent text-left transition-all duration-200",
+        "group relative w-full overflow-hidden rounded-lg border bg-transparent text-left transition-all duration-200",
         banned && "border-ban/50",
         pick &&
           (pick.both
