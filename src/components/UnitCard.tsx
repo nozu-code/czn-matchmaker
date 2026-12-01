@@ -11,26 +11,34 @@ const CLASS_ICON_URL: Record<string, string> = {
   Psionic: "https://cdn.prydwen.gg/images/chaos/icons/class_psionic.webp",
 };
 
-const ATTRIBUTE_STYLE: Record<string, { url: string; bg: string }> = {
+const ATTRIBUTE_STYLE: Record<
+  string,
+  { url: string; bg: string; tintColor: string }
+> = {
   Order: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_order.webp",
     bg: "bg-[#4f9e63]",
+    tintColor: "#4f9e63",
   },
   Instinct: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_instinct.webp",
     bg: "bg-[#d98a3c]",
+    tintColor: "#d98a3c",
   },
   Justice: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_justice.webp",
     bg: "bg-[#3f7fd0]",
+    tintColor: "#3f7fd0",
   },
   Passion: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_passion.webp",
     bg: "bg-[#cf4358]",
+    tintColor: "#cf4358",
   },
   Void: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_void.webp",
     bg: "bg-[#8a63d2]",
+    tintColor: "#8a63d2",
   },
 };
 
@@ -97,7 +105,14 @@ export function UnitCard({
           "cursor-pointer hover:-translate-y-0.5 hover:border-white/25 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,.95)]",
       )}
     >
-      <div className="relative aspect-square overflow-hidden bg-[#17181c]">
+      <div
+        className="relative aspect-square overflow-hidden bg-[#17181c]"
+        style={{
+          backgroundColor: attribute?.tintColor
+            ? `color-mix(in srgb, ${attribute.tintColor} 12%, #17181c)`
+            : undefined,
+        }}
+      >
         <img
           src={unit.image}
           alt={unit.name}
