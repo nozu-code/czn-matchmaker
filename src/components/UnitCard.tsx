@@ -22,8 +22,8 @@ const ATTRIBUTE_STYLE: Record<
   },
   Instinct: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_instinct.webp",
-    bg: "bg-[#d98a3c]",
-    tintColor: "#d98a3c",
+    bg: "bg-[#f0b23c]",
+    tintColor: "#f0b23c",
   },
   Justice: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_justice.webp",
@@ -32,8 +32,8 @@ const ATTRIBUTE_STYLE: Record<
   },
   Passion: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_passion.webp",
-    bg: "bg-[#cf4358]",
-    tintColor: "#cf4358",
+    bg: "bg-[#ef4d63]",
+    tintColor: "#ef4d63",
   },
   Void: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_void.webp",
