@@ -766,7 +766,7 @@ function PhaseSplash({
       aria-live="assertive"
       aria-label={`${title}. ${subtitle}`}
       onClick={onDismiss}
-      className="fixed inset-0 z-[80] flex cursor-pointer select-none items-center justify-center overflow-hidden bg-ink/95 px-5 text-center backdrop-blur-md"
+      className="fixed inset-0 z-[80] cursor-pointer select-none overflow-y-auto overflow-x-hidden bg-ink/95 backdrop-blur-md"
     >
       <div
         aria-hidden
@@ -786,150 +786,158 @@ function PhaseSplash({
         style={{ borderColor: `${color}2e` }}
       />
 
-      <div className="anim-splash relative flex w-full max-w-4xl flex-col items-center">
-        <div className="flex items-center gap-3 text-fog">
-          <span className="h-px w-8" style={{ background: `${color}66` }} />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.42em]">
-            {eyebrow}
-          </span>
-          <span className="h-px w-8" style={{ background: `${color}66` }} />
-        </div>
-
-        <div
-          className="mt-6 grid size-14 place-items-center rounded-2xl border sm:size-16"
-          style={{
-            borderColor: `${color}55`,
-            background: `${color}14`,
-            color,
-          }}
-        >
-          {done ? (
-            <Check className="size-6 sm:size-7" />
-          ) : isBlind ? (
-            <Lock className="size-6 sm:size-7" />
-          ) : turn?.kind === "ban" ? (
-            <Ban className="size-6 sm:size-7" />
-          ) : (
-            <Swords className="size-6 sm:size-7" />
-          )}
-        </div>
-
-        <h1
-          className="display mt-5 max-w-full text-balance text-[clamp(3rem,13vw,8.5rem)] font-black uppercase leading-[0.82] tracking-tight"
-          style={{ color, textShadow: `0 0 90px ${color}55` }}
-        >
-          {title}
-        </h1>
-
-        {done ? null : isBlind && blind ? (
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
-            {(["p1", "p2"] as Slot[]).map((value) => {
-              const locked = Boolean(blind.locked[value]);
-              const you = value === mySlot;
-              const tone = value === "p1" ? "#f5a65b" : "#59c8ff";
-              const label = nameFor(value);
-              return (
-                <div
-                  key={value}
-                  className="flex items-center gap-2.5 rounded-2xl border bg-panel/80 px-3.5 py-2.5 text-left"
-                  style={{ borderColor: `${tone}55` }}
-                >
-                  <span
-                    className="grid size-9 place-items-center rounded-lg border font-display text-sm font-bold"
-                    style={{
-                      borderColor: `${tone}55`,
-                      background: `${tone}18`,
-                      color: tone,
-                    }}
-                  >
-                    {initial(label)}
-                  </span>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="max-w-[140px] truncate text-sm font-semibold text-chalk">
-                        {label}
-                      </span>
-                      <span
-                        className="font-mono text-[9px] font-bold uppercase tracking-[0.14em]"
-                        style={{ color: tone }}
-                      >
-                        {value === "p1" ? "P1" : "P2"}
-                      </span>
-                      {you ? (
-                        <span className="rounded border border-mint/40 bg-mint/10 px-1 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-mint">
-                          you
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="mt-0.5 flex items-center gap-1 text-[11px] text-fog">
-                      {locked ? (
-                        <>
-                          <Lock className="size-2.5 text-mint" /> locked in
-                        </>
-                      ) : (
-                        <>
-                          <Hourglass className="size-2.5" /> choosing…
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div
-            className="mt-7 flex items-center gap-3 rounded-2xl border bg-panel/80 px-4 py-3 text-left"
-            style={{ borderColor: `${color}55` }}
-          >
+      <div className="relative flex min-h-full flex-col items-center justify-center px-4 py-6 text-center">
+        <div className="anim-splash relative flex w-full max-w-4xl flex-col items-center">
+          <div className="flex items-center gap-2 text-fog sm:gap-3">
             <span
-              className="grid size-11 place-items-center rounded-xl border font-display text-lg font-bold"
-              style={{
-                borderColor: `${color}55`,
-                background: `${color}18`,
-                color,
-              }}
-            >
-              {initial(acting)}
+              className="hidden h-px w-8 sm:block"
+              style={{ background: `${color}66` }}
+            />
+            <span className="text-[9px] font-semibold uppercase tracking-[0.24em] sm:text-[10px] sm:tracking-[0.42em]">
+              {eyebrow}
             </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="max-w-[200px] truncate text-base font-semibold text-chalk">
-                  {acting}
-                </span>
-                <span
-                  className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]"
-                  style={{ color }}
-                >
-                  {slot === "p1" ? "P1" : "P2"}
-                </span>
-                {isMine ? (
-                  <span className="rounded border border-mint/40 bg-mint/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-mint">
-                    you
-                  </span>
-                ) : null}
-              </div>
-              <div className="mt-0.5 text-[11px] text-fog">
-                {isMine ? "On the clock" : "Opponent's turn"}
-              </div>
-            </div>
-          </div>
-        )}
-
-        <p className="mt-5 max-w-md text-[13px] leading-relaxed text-fog">
-          {subtitle}
-        </p>
-
-        <div className="mt-8 flex flex-col items-center gap-2">
-          <div className="h-0.5 w-40 overflow-hidden rounded-full bg-line">
             <span
-              className="anim-splash-bar block h-full w-full rounded-full"
-              style={{ background: color }}
+              className="hidden h-px w-8 sm:block"
+              style={{ background: `${color}66` }}
             />
           </div>
-          <span className="text-[10px] uppercase tracking-[0.3em] text-fog/60">
-            Tap to continue
-          </span>
+
+          <div
+            className="mt-4 grid size-12 place-items-center rounded-2xl border sm:mt-6 sm:size-16"
+            style={{
+              borderColor: `${color}55`,
+              background: `${color}14`,
+              color,
+            }}
+          >
+            {done ? (
+              <Check className="size-5 sm:size-7" />
+            ) : isBlind ? (
+              <Lock className="size-5 sm:size-7" />
+            ) : turn?.kind === "ban" ? (
+              <Ban className="size-5 sm:size-7" />
+            ) : (
+              <Swords className="size-5 sm:size-7" />
+            )}
+          </div>
+
+          <h1
+            className="display mt-3 max-w-full text-balance text-[clamp(2.25rem,min(12vw,14vh),8.5rem)] font-black uppercase leading-[0.82] tracking-tight sm:mt-5"
+            style={{ color, textShadow: `0 0 90px ${color}55` }}
+          >
+            {title}
+          </h1>
+
+          {done ? null : isBlind && blind ? (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-7 sm:gap-2.5">
+              {(["p1", "p2"] as Slot[]).map((value) => {
+                const locked = Boolean(blind.locked[value]);
+                const you = value === mySlot;
+                const tone = value === "p1" ? "#f5a65b" : "#59c8ff";
+                const label = nameFor(value);
+                return (
+                  <div
+                    key={value}
+                    className="flex items-center gap-2 rounded-xl border bg-panel/80 px-3 py-2 text-left sm:gap-2.5 sm:rounded-2xl sm:px-3.5 sm:py-2.5"
+                    style={{ borderColor: `${tone}55` }}
+                  >
+                    <span
+                      className="grid size-8 place-items-center rounded-lg border font-display text-sm font-bold sm:size-9"
+                      style={{
+                        borderColor: `${tone}55`,
+                        background: `${tone}18`,
+                        color: tone,
+                      }}
+                    >
+                      {initial(label)}
+                    </span>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="max-w-[104px] truncate text-sm font-semibold text-chalk sm:max-w-[140px]">
+                          {label}
+                        </span>
+                        <span
+                          className="font-mono text-[9px] font-bold uppercase tracking-[0.14em]"
+                          style={{ color: tone }}
+                        >
+                          {value === "p1" ? "P1" : "P2"}
+                        </span>
+                        {you ? (
+                          <span className="rounded border border-mint/40 bg-mint/10 px-1 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-mint">
+                            you
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-1 text-[11px] text-fog">
+                        {locked ? (
+                          <>
+                            <Lock className="size-2.5 text-mint" /> locked in
+                          </>
+                        ) : (
+                          <>
+                            <Hourglass className="size-2.5" /> choosing…
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div
+              className="mt-4 flex items-center gap-2.5 rounded-xl border bg-panel/80 px-3 py-2.5 text-left sm:mt-7 sm:gap-3 sm:rounded-2xl sm:px-4 sm:py-3"
+              style={{ borderColor: `${color}55` }}
+            >
+              <span
+                className="grid size-9 place-items-center rounded-xl border font-display text-base font-bold sm:size-11 sm:text-lg"
+                style={{
+                  borderColor: `${color}55`,
+                  background: `${color}18`,
+                  color,
+                }}
+              >
+                {initial(acting)}
+              </span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="max-w-[150px] truncate text-sm font-semibold text-chalk sm:max-w-[200px] sm:text-base">
+                    {acting}
+                  </span>
+                  <span
+                    className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]"
+                    style={{ color }}
+                  >
+                    {slot === "p1" ? "P1" : "P2"}
+                  </span>
+                  {isMine ? (
+                    <span className="rounded border border-mint/40 bg-mint/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-mint">
+                      you
+                    </span>
+                  ) : null}
+                </div>
+                <div className="mt-0.5 text-[11px] text-fog">
+                  {isMine ? "On the clock" : "Opponent's turn"}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <p className="mt-3 max-w-md px-1 text-[12px] leading-snug text-fog sm:mt-5 sm:text-[13px] sm:leading-relaxed">
+            {subtitle}
+          </p>
+
+          <div className="mt-5 flex flex-col items-center gap-1.5 sm:mt-8 sm:gap-2">
+            <div className="h-0.5 w-32 overflow-hidden rounded-full bg-line sm:w-40">
+              <span
+                className="anim-splash-bar block h-full w-full rounded-full"
+                style={{ background: color }}
+              />
+            </div>
+            <span className="text-[9px] uppercase tracking-[0.24em] text-fog/60 sm:text-[10px] sm:tracking-[0.3em]">
+              Tap to continue
+            </span>
+          </div>
         </div>
       </div>
     </div>
