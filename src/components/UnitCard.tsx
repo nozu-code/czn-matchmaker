@@ -37,8 +37,8 @@ const ATTRIBUTE_STYLE: Record<
   },
   Void: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_void.webp",
-    bg: "bg-[#c144c8]",
-    tintColor: "#c144c8",
+    bg: "bg-[#a855f7]",
+    tintColor: "#a855f7",
   },
 };
 
