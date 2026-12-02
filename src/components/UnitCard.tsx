@@ -27,8 +27,8 @@ const ATTRIBUTE_STYLE: Record<
   },
   Justice: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_justice.webp",
-    bg: "bg-[#3f7fd0]",
-    tintColor: "#3f7fd0",
+    bg: "bg-[#5b9cf0]",
+    tintColor: "#5b9cf0",
   },
   Passion: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_passion.webp",
@@ -37,8 +37,8 @@ const ATTRIBUTE_STYLE: Record<
   },
   Void: {
     url: "https://cdn.prydwen.gg/images/chaos/icons/element_void.webp",
-    bg: "bg-[#8a63d2]",
-    tintColor: "#8a63d2",
+    bg: "bg-[#c144c8]",
+    tintColor: "#c144c8",
   },
 };
 
@@ -109,7 +109,7 @@ export function UnitCard({
         className="relative aspect-square overflow-hidden bg-[#17181c]"
         style={{
           backgroundColor: attribute?.tintColor
-            ? `color-mix(in srgb, ${attribute.tintColor} 12%, #17181c)`
+            ? `color-mix(in srgb, ${attribute.tintColor} 18%, #17181c)`
             : undefined,
         }}
       >
