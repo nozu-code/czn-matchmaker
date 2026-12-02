@@ -119,12 +119,43 @@ body {
   }
 }
 
+@keyframes splash-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes splash-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 .anim-rise {
   animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .anim-pop {
   animation: pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-splash {
+  animation: splash-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-splash-bar {
+  animation: splash-bar 1.8s linear forwards;
+  transform-origin: left;
 }
 
 .turn-glow-p1 {
@@ -138,6 +169,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .anim-rise,
   .anim-pop,
+  .anim-splash,
+  .anim-splash-bar,
   .turn-glow-p1,
   .turn-glow-p2 {
     animation: none;

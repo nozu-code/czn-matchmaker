@@ -606,7 +606,11 @@ console.log("\n[4] reserve time bank");
 
 /* ------------------------------------------------------------------ */
 console.log("\n[5] pages render");
-for (const path of ["/", "/room/AAAAA"]) {
+const pageRoom = await call("/api/rooms", {
+  method: "POST",
+  body: { name: "Host" },
+});
+for (const path of ["/", `/room/${pageRoom.state.code}`]) {
   const response = await fetch(`${BASE}${path}`);
   assert(response.status === 200, `${path} renders (${response.status})`);
 }

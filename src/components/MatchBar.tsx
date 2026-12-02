@@ -310,6 +310,9 @@ function CenterCard({
   }
 
   const bank = state.timeBanks[turn.slot] ?? 0;
+  const activeName =
+    state.players.find((p) => p.slot === turn.slot)?.name?.trim() ||
+    (turn.slot === "p1" ? "Player 1" : "Player 2");
 
   return (
     <div
@@ -337,9 +340,7 @@ function CenterCard({
         </div>
       )}
       <div className="min-w-0">
-        <div className="label">
-          {turn.slot === "p1" ? "Player 1" : "Player 2"}
-        </div>
+        <div className="label">{activeName}</div>
         <div className="display text-xl font-bold uppercase leading-tight tracking-wide">
           {turn.kind === "ban" ? "Ban phase" : "Pick phase"}
         </div>
@@ -347,7 +348,7 @@ function CenterCard({
           {isMine ? (
             <span className="font-semibold text-mint">Your move</span>
           ) : (
-            <>Waiting for {turn.slot === "p1" ? "P1" : "P2"}</>
+            <>Waiting for {activeName}</>
           )}
           {bank > 0 ? (
             <>
